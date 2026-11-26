@@ -1,0 +1,27 @@
+
+# Maven build files
+**/target/
+
+# IntelliJ IDEA
+**/.idea/
+**/*.iml
+
+# Eclipse
+**/.classpath
+**/.project
+**/.settings/
+
+# VS Code
+.vscode/
+
+# Logs
+**/*.log
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+
+# OS files
+.DS_Store
+Thumbs.db
