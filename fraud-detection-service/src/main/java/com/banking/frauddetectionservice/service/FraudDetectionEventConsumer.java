@@ -13,7 +13,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class FraudDetectionEventConsumer {
 
-    private FraudDetectionService fraudDetectionService;
+    private final FraudDetectionService fraudDetectionService;
 
     /**
      * Listens to transaction.initiated topic

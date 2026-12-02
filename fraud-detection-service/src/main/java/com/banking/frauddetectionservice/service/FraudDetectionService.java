@@ -5,7 +5,7 @@ import com.banking.frauddetectionservice.model.FraudCheckResult;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
@@ -21,9 +21,9 @@ public class FraudDetectionService {
 
     private final AccountServiceClient accountServiceClient;
 
-    private static  KafkaTemplate<String,Object> kafkaTemplate;
+    private final KafkaTemplate<String,Object> kafkaTemplate;
 
-    private static RedisTemplate<String,Object> redisTemplate;
+    private final StringRedisTemplate redisTemplate;
 
     @Value("${fraud.max-transaction-per-minute}")
     private int maxTransactionPerMinute;

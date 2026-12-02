@@ -5,11 +5,14 @@ import com.banking.accountservice.dto.CreateAccountRequest;
 import com.banking.accountservice.entity.Account;
 import com.banking.accountservice.entity.AccountStatus;
 import com.banking.accountservice.entity.AccountType;
+import com.banking.accountservice.exception.AccountException;
+import com.banking.accountservice.exception.AccountNotFoundException;
 import com.banking.accountservice.repository.AccountRepository;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.security.SecureRandom;
@@ -93,19 +96,22 @@ public class AccountService {
      * @param accountNumber
      * @param amount
      */
-    public void deductBalance(String accountNumber, BigDecimal amount) {
-        log.info("Deducting balance for: {} amount: {}", accountNumber, amount);
-        Account account = accountRepository.findByAccountNumber(accountNumber)
-                .orElseThrow(() -> new RuntimeException("Account Not Found for given Account Number: " + accountNumber));
-        if(account.getStatus() != AccountStatus.ACTIVE){
-            throw new RuntimeException("Account is not active: " + accountNumber);
-        }
-        if(account.getBalance().compareTo(amount) < 0){
-            throw new RuntimeException("Insufficient Balance in account: " + accountNumber);
-        }
-        account.setBalance(account.getBalance().subtract(amount));
-        accountRepository.save(account);
-        log.info("Balance Deducted for: {} new balance: {}", accountNumber, account.getBalance());
+    @Transactional(rollbackFor = AccountException.class)
+    public void deductBalance(String accountNumber, BigDecimal amount) throws AccountException {
+
+            validateDeductBalanceRequest(accountNumber,amount);
+                log.info("Deducting balance for: {} amount: {}", accountNumber, amount);
+                Account account = accountRepository.findByAccountNumberForUpdate(accountNumber)
+                        .orElseThrow(() -> new AccountNotFoundException("Account Not Found for given Account Number: " + accountNumber));
+                if (account.getStatus() != AccountStatus.ACTIVE) {
+                    throw new AccountException("Account is not active: " + accountNumber);
+                }
+                if (account.getBalance().compareTo(amount) < 0) {
+                    throw new AccountException("Insufficient Balance in account: " + accountNumber);
+                }
+                account.setBalance(account.getBalance().subtract(amount));
+                accountRepository.save(account);
+                log.info("Balance Deducted for: {} new balance: {}", accountNumber, account.getBalance());
     }
 
     /**
@@ -155,5 +161,15 @@ public class AccountService {
         accountResponse.setCreatedAt(account.getCreatedAt());
         accountResponse.setStatus(account.getStatus());
         return accountResponse;
+    }
+
+    private void validateDeductBalanceRequest(String accountNumber, BigDecimal amount) throws AccountException {
+        if(accountNumber==null ||accountNumber.isEmpty() || accountNumber.isBlank()){
+            throw new AccountException("Account Number cannot be Null");
+        }
+        if(amount==null || amount.compareTo(BigDecimal.ZERO) <= 0)
+        {
+            throw new AccountException("Amount must  be greater than zero"+amount);
+        }
     }
 }

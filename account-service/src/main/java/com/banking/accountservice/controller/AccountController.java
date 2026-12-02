@@ -2,6 +2,8 @@ package com.banking.accountservice.controller;
 
 import com.banking.accountservice.dto.AccountResponse;
 import com.banking.accountservice.dto.CreateAccountRequest;
+import com.banking.accountservice.exception.AccountException;
+import com.banking.accountservice.exception.AccountNotFoundException;
 import com.banking.accountservice.service.AccountService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -58,8 +60,18 @@ public class AccountController {
     public ResponseEntity<String> deductBalance(
             @PathVariable String accountNumber,
             @RequestParam BigDecimal amount){
-        accountService.deductBalance(accountNumber, amount);
-        return ResponseEntity.ok("Balance Deducted Successfully");
+        try {
+            accountService.deductBalance(accountNumber, amount);
+            return ResponseEntity.ok("Balance Deducted Successfully");
+        }
+        catch (AccountException e)
+        {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+        }
+        catch (AccountNotFoundException e)
+        {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+        }
     }
 
 
