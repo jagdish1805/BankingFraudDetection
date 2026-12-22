@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.math.BigDecimal;
 
-@FeignClient(name="account-service", url="${account.service.url}")
+@FeignClient(name="ACCOUNT-SERVICE")
 public interface AccountServiceClient {
 
     /**
